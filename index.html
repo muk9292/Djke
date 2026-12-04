@@ -32,8 +32,12 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--pri);outline-off
 .chk.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .x{background:none;border:0;color:var(--sub);font:inherit;font-size:13px;padding:6px 0;margin-top:2px}
 .ph{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.slot{border:1px dashed var(--line);border-radius:10px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-size:12px;color:var(--sub)}
-.slot img{width:100%;display:block}
+.slot{position:relative;border:1px dashed var(--line);border-radius:10px;height:84px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12px;color:var(--sub);background:#f3eee0}
+.slot.has{border-style:solid;cursor:pointer;background:#000}
+.lab{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:1px 8px;border-radius:99px}
+.prow{display:flex;justify-content:space-around;margin-top:2px}
+.prow .x{padding:4px 6px}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
 .ghost{background:none;border:0;color:var(--pri);font:inherit;font-weight:600;padding:20px 6px;width:100%}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .card.calc{padding:12px 8px}
@@ -52,6 +56,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--pri);outline-off
 .mon{font-weight:700;font-size:16px}
 .arrow{background:none;border:0;font-size:18px;padding:4px 12px;color:var(--ink)}
 .line{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+#lb[hidden]{display:none}
+.lbb{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;color:#fff;gap:8px;margin-bottom:10px;font-size:14px}
+.lbb .btn{width:auto;padding:9px 14px;display:inline-block;text-decoration:none;margin-left:6px;font-size:14px;line-height:1.4}
+#lbi{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,248,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav div{display:flex;max-width:720px;margin:0 auto}
 nav button{flex:1;border:0;background:none;padding:9px 0 8px;font:inherit;font-size:12px;color:var(--sub)}
@@ -80,13 +89,16 @@ nav button.on{color:var(--ink);font-weight:700}
 </div>
 <div class="card" id="det" hidden>
 <b id="dt"></b>
-<div class="meta">당직자 변경</div>
-<select id="ssel"><option>이대천</option><option>정지용</option><option>김지성</option><option>이종묵</option><option>유상우</option></select>
-<div class="row" style="gap:8px"><button class="btn" id="ssave">변경 저장</button><button class="btn sec" id="sreset">원래대로</button></div>
 <div class="meta">이 날 접수된 민원</div><div id="dc"></div>
 <div class="meta">작업 메모</div><div id="ml"></div>
 <input id="mi" placeholder="예) 물탱크 청소, 정화조 청소, 냉방 전환" maxlength="100">
 <button class="btn" id="madd">메모 추가</button>
+</div>
+<div class="card" id="det2" hidden>
+<b id="dt2"></b>
+<div class="meta">당직자 변경</div>
+<select id="ssel"><option>이대천</option><option>정지용</option><option>김지성</option><option>이종묵</option><option>유상우</option></select>
+<div class="row" style="gap:8px"><button class="btn" id="ssave">변경 저장</button><button class="btn sec" id="sreset">원래대로</button></div>
 </div>
 </section>
 
@@ -113,12 +125,12 @@ nav button.on{color:var(--ink);font-weight:700}
 <h2>사용법</h2>
 <div class="card"><h3>현황 (첫 화면)</h3>
 <p>위에서부터 <b>공지 → 미해결 민원 → 달력</b> 순서입니다. 오른쪽 위 검은 표시는 <b>오늘 당직자</b>입니다.</p>
-<p>달력의 <b>날짜를 누르면</b> 그날 당직 변경, 접수된 민원, 작업 메모를 볼 수 있고 메모도 쓸 수 있습니다.</p>
+<p>달력의 <b>날짜를 누르면</b> 바로 아래에서 그날 민원과 작업 메모를 보고 <b>메모를 적을 수</b> 있습니다. 그 밑에서 <b>당직자 변경</b>도 할 수 있어요.</p>
 <p>달력 표시: <b style="color:var(--red)">빨간 날짜</b> 공휴일·일요일 / <b style="color:var(--warn)">민원 n</b> 해결 전 / <b style="color:var(--ok)">민원 n</b> 모두 해결 / <b style="color:#8a4b00">노란 글씨</b> 그날 작업 메모</p></div>
 <div class="card"><h3>민원 (전화를 받았을 때)</h3>
 <p>1. 아래 <b>민원</b>을 누릅니다.</p>
 <p>2. 장소와 내용을 적고 <b>접수하기</b>를 누릅니다.</p>
-<p>3. 현장에서 <b>📷 작업 전</b>, 끝나고 <b>📷 작업 후</b> 사진을 올립니다.</p>
+<p>3. 현장에서 <b>📷 작업 전</b>, 끝나고 <b>📷 작업 후</b> 사진을 올립니다. 사진은 작게 보이고, <b>누르면 크게</b> 열립니다. 아래 <b>교체·저장·삭제</b>로 고치거나 폰에 저장할 수 있어요.</p>
 <p>4. 일이 끝나면 <b>완료 체크</b>를 누릅니다. 초록색으로 바뀌면 끝입니다. 잘못 눌렀으면 한 번 더 누르면 취소됩니다.</p></div>
 <div class="card"><h3>공지</h3>
 <p><b>공지</b>를 누르고 내용을 적어 <b>등록하기</b>를 누르면 현황 맨 위에 나옵니다.</p></div>
@@ -129,6 +141,8 @@ nav button.on{color:var(--ink);font-weight:700}
 <button class="btn sec" id="rename">내 이름 바꾸기</button></div>
 </section>
 </div>
+
+<div id="lb" hidden><div class="lbb"><span id="lbt"></span><span><a id="lbd" class="btn sec" download="photo.jpg">다운로드</a><button class="btn sec" id="lbc">닫기</button></span></div><img id="lbi" alt=""></div>
 
 <nav><div id="tabs">
 <button data-t="home" class="on"><i>🏠</i>현황</button>
@@ -159,25 +173,38 @@ function add(c,o,b){b.disabled=true;db.collection(c).add(Object.assign({ts:Date.
 function del(c,id){const b=el("button","x","삭제");let a=false;
   b.onclick=()=>{if(!a){a=true;b.textContent="정말 삭제? (한 번 더)";setTimeout(()=>{a=false;b.textContent="삭제"},3000);return}
     db.collection(c).doc(id).delete().catch(()=>msg(FAIL))};return b}
-function ldp(id,im){if(PC[id]){im.src=PC[id];return}
-  db.collection("photos").doc(id).get().then(d=>{if(d.exists){PC[id]=d.data().data;im.src=PC[id]}}).catch(()=>{})}
-function up(id,field){const i=document.createElement("input");i.type="file";i.accept="image/*";
+function getp(id){if(PC[id])return Promise.resolve(PC[id]);
+  return db.collection("photos").doc(id).get().then(d=>{if(!d.exists)throw 0;PC[id]=d.data().data;return PC[id]})}
+function ldp(id,im){getp(id).then(u=>{im.src=u}).catch(()=>{})}
+const fname=t=>(t||"photo").replace(/[^\w가-힣]+/g,"_")+".jpg";
+function dl(id,t){getp(id).then(u=>{const a=document.createElement("a");a.href=u;a.download=fname(t);document.body.appendChild(a);a.click();a.remove()}).catch(()=>msg("사진을 불러오지 못했어요."))}
+function openLb(id,t){getp(id).then(u=>{$("lbi").src=u;$("lbd").href=u;$("lbd").download=fname(t);$("lbt").textContent=t;$("lb").hidden=false}).catch(()=>msg("사진을 불러오지 못했어요."))}
+function delp(id,field,old){db.collection("complaint").doc(id).update({[field]:firebase.firestore.FieldValue.delete()})
+  .then(()=>{db.collection("photos").doc(old).delete().catch(()=>{});delete PC[old]}).catch(()=>msg(FAIL))}
+function up(id,field,old){const i=document.createElement("input");i.type="file";i.accept="image/*";
   i.onchange=async()=>{const f=i.files[0];if(!f)return;msg("사진 올리는 중…");
-    try{const bm=await createImageBitmap(f),k=Math.min(1,900/Math.max(bm.width,bm.height));
+    try{const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height));
       const cv=document.createElement("canvas");cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);
       cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);
-      const ph=await db.collection("photos").add({data:cv.toDataURL("image/jpeg",0.6),ts:Date.now()});
-      await db.collection("complaint").doc(id).update({[field]:ph.id});msg("")}catch(e){msg("사진을 올리지 못했어요.")}};
+      const ph=await db.collection("photos").add({data:cv.toDataURL("image/jpeg",0.7),ts:Date.now()});
+      await db.collection("complaint").doc(id).update({[field]:ph.id});
+      if(old){db.collection("photos").doc(old).delete().catch(()=>{});delete PC[old]}
+      msg("")}catch(e){msg("사진을 올리지 못했어요.")}};
   i.click()}
 function cc(x){
   const c=el("div","card"+(x.resolved?" done":"")),h=el("div","row");
   h.append(el("b",null,x.place),el("span","tag "+(x.resolved?"ok":"warn"),x.resolved?"완료":"미해결"));
   c.append(h,el("div","txt",x.desc),el("div","meta",x.name+" · 접수 "+fmt(x.ts)+(x.resolved?" · 완료 "+fmt(x.resolvedAt)+" "+(x.by||""):"")));
   const ph=el("div","ph");
-  [["before","작업 전"],["after","작업 후"]].forEach(([f,l])=>{const s=el("div","slot");
-    if(x[f]){const im=el("img");im.alt=l;ldp(x[f],im);s.append(im,el("span",null,l))}
-    else{const b=el("button","ghost","📷 "+l);b.onclick=()=>up(x.id,f);s.append(b)}
-    ph.append(s)});
+  [["before","작업 전"],["after","작업 후"]].forEach(([f,l])=>{const w=el("div");
+    if(x[f]){const s=el("div","slot has"),im=el("img");im.alt=l;ldp(x[f],im);s.append(im,el("span","lab",l));
+      const tt=l+"_"+x.place;s.onclick=()=>openLb(x[f],tt);
+      const r=el("div","prow"),a=el("button","x","교체"),v=el("button","x","저장"),d=el("button","x","삭제");let ar=false;
+      a.onclick=()=>up(x.id,f,x[f]);v.onclick=()=>dl(x[f],tt);
+      d.onclick=()=>{if(!ar){ar=true;d.textContent="정말?";setTimeout(()=>{ar=false;d.textContent="삭제"},3000);return}delp(x.id,f,x[f])};
+      r.append(a,v,d);w.append(s,r)}
+    else{const s=el("div","slot"),b=el("button","ghost","📷 "+l);b.onclick=()=>up(x.id,f);s.append(b);w.append(s)}
+    ph.append(w)});
   const k=el("button","chk"+(x.resolved?" on":""),x.resolved?"✓ 완료됨 (누르면 취소)":"완료 체크");
   k.onclick=()=>upd("complaint",x.id,x.resolved?{resolved:false}:{resolved:true,resolvedAt:Date.now(),by:who()});
   c.append(ph,k,del("complaint",x.id));return c}
@@ -212,8 +239,9 @@ function render(){
     if(mm[k])b.append(el("span","mo",mm[k].slice().sort((a,c)=>a.ts-c.ts).map(z=>z.text).join(" / ")));
     b.onclick=()=>{selD=k;render()};g.append(b)}
   if(selD){const [sy,sm,sd]=selD.split("-").map(Number),dw=new Date(sy,sm-1,sd).getDay();
-    $("det").hidden=false;
+    $("det").hidden=false;$("det2").hidden=false;
     $("dt").textContent=sm+"월 "+sd+"일 ("+WD[dw]+")"+(HOL[selD]?" · "+HOL[selD]:"");
+    $("dt2").textContent=sm+"월 "+sd+"일 당직자";
     $("ssel").value=sw[selD]||rot(sy,sm-1,sd);
     fill($("dc"),D.complaint.filter(x=>ymd(new Date(x.ts))===selD).sort((a,b)=>a.ts-b.ts),x=>{const r=el("div","line");r.append(el("span",null,x.place+" · "+x.desc),el("span","tag "+(x.resolved?"ok":"warn"),x.resolved?"완료":"미해결"));return r},"없음");
     fill($("ml"),(mm[selD]||[]).sort((a,b)=>a.ts-b.ts),x=>{const r=el("div","line");r.append(el("span","txt","• "+x.text),del("memo",x.id));return r},"메모 없음")}
@@ -228,6 +256,8 @@ $("sreset").onclick=()=>db&&db.collection("swap").doc(selD).delete().catch(()=>m
 $("madd").onclick=()=>{const t=$("mi").value.trim();if(!t||!db)return;add("memo",{date:selD,text:t},$("madd"));$("mi").value=""};
 $("cadd").onclick=()=>{const p=$("cl").value.trim(),d=$("cd").value.trim();if(!p||!d||!db)return;add("complaint",{place:p,desc:d,resolved:false},$("cadd"));$("cl").value=$("cd").value=""};
 $("nadd").onclick=()=>{const t=$("nd").value.trim();if(!t||!db)return;add("notice",{type:"공지",text:t},$("nadd"));$("nd").value=""};
+$("lbc").onclick=()=>{$("lb").hidden=true;$("lbi").removeAttribute("src")};
+$("lb").onclick=e=>{if(e.target===$("lb"))$("lbc").onclick()};
 $("rename").onclick=()=>{try{localStorage.removeItem("me")}catch(e){}who()};
 render();
 (function(){
