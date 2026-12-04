@@ -1,6 +1,6 @@
 window.FIREBASE_CONFIG={
-  apiKey:"여기에입력",
-  authDomain:"여기에입력",
-  projectId:"여기에입력",
-  appId:"여기에입력"
+  apiKey:"AIzaSyAB_UsxZKqlupTdP6UsSHyHnH9PsgBcOmw",
+  authDomain:"gigye-fb800.firebaseapp.com",
+  projectId:"gigye-fb800",
+  appId:"1:822347233102:web:a56ac7f6ff150cbecb501f"
 };
