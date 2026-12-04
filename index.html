@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>별관)기계 업무현황</title>
+<title>한국예술종합학교 별관 기계</title>
 <style>
 :root{--bg:#f7f3ea;--card:#fffdf8;--ink:#23272e;--sub:#7b7667;--line:#e7e0cf;--pri:#2b3038;--warn:#e8590c;--ok:#2b8a3e;--red:#d93636;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 100px}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:20px 0 6px}
-h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.4px}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.4px;flex:1;min-width:0;line-height:1.35}
 .duty{background:var(--pri);color:#fff;border-radius:99px;padding:7px 14px;font-size:13px;white-space:nowrap}
 .duty b{font-size:17px;margin-left:5px}
 h2{font-size:14px;color:var(--sub);margin:28px 2px 10px;font-weight:600}
@@ -61,6 +61,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--pri);outline-off
 .lbb{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;color:#fff;gap:8px;margin-bottom:10px;font-size:14px}
 .lbb .btn{width:auto;padding:9px 14px;display:inline-block;text-decoration:none;margin-left:6px;font-size:14px;line-height:1.4}
 #lbi{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px}
+.me{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--sub);padding:2px 2px 4px}
+.me .card{width:100%;margin:6px 0 0}
+.mepill{background:#e9e2cf;color:var(--ink);border-radius:99px;padding:3px 12px;font-weight:600}
+.names{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.names .btn{padding:11px 4px}
+.day .lv{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:10px;line-height:1.3;font-weight:600;color:#0b4a8f;background:#dbeafe;border-radius:4px;padding:1px 3px;margin-top:3px;word-break:break-all}
+.day.sel .lv{background:rgba(255,255,255,.25)}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,248,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav div{display:flex;max-width:720px;margin:0 auto}
 nav button{flex:1;border:0;background:none;padding:9px 0 8px;font:inherit;font-size:12px;color:var(--sub)}
@@ -76,7 +83,8 @@ nav button.on{color:var(--ink);font-weight:700}
 </head>
 <body>
 <div class="wrap">
-<header><h1>별관)기계 업무현황</h1><div class="duty" id="duty"></div></header>
+<header><h1>한국예술종합학교 별관 기계</h1><div class="duty" id="duty"></div></header>
+<div id="me" class="me"></div>
 <div id="msg" hidden></div>
 
 <section id="home">
@@ -87,16 +95,25 @@ nav button.on{color:var(--ink);font-weight:700}
 <div class="row"><button class="arrow" id="pm">◀</button><span class="mon" id="mt"></span><button class="arrow" id="nm">▶</button></div>
 <div class="cal" id="grid"></div>
 </div>
-<div class="card" id="det" hidden>
-<b id="dt"></b>
-<div class="meta">이 날 접수된 민원</div><div id="dc"></div>
-<div class="meta">작업 메모</div><div id="ml"></div>
+<div class="card" id="pnl1" hidden>
+<b id="dt1"></b>
+<div id="ml"></div>
 <input id="mi" placeholder="예) 물탱크 청소, 정화조 청소, 냉방 전환" maxlength="100">
-<button class="btn" id="madd">메모 추가</button>
+<button class="btn" id="madd">일정 추가</button>
 </div>
-<div class="card" id="det2" hidden>
+<div class="card" id="pnl2" hidden>
 <b id="dt2"></b>
-<div class="meta">당직자 변경</div>
+<div id="dc"></div>
+</div>
+<div class="card" id="pnl3" hidden>
+<b id="dt3"></b>
+<div id="lvl"></div>
+<select id="lp"><option>이대천</option><option>정지용</option><option>김지성</option><option>이종묵</option><option>유상우</option></select>
+<select id="lt"><option>연가</option><option>반차(오전)</option><option>반차(오후)</option><option>공가</option><option>대휴</option></select>
+<button class="btn" id="ladd">휴가 등록</button>
+</div>
+<div class="card" id="pnl4" hidden>
+<b id="dt4"></b>
 <select id="ssel"><option>이대천</option><option>정지용</option><option>김지성</option><option>이종묵</option><option>유상우</option></select>
 <div class="row" style="gap:8px"><button class="btn" id="ssave">변경 저장</button><button class="btn sec" id="sreset">원래대로</button></div>
 </div>
@@ -125,8 +142,9 @@ nav button.on{color:var(--ink);font-weight:700}
 <h2>사용법</h2>
 <div class="card"><h3>현황 (첫 화면)</h3>
 <p>위에서부터 <b>공지 → 미해결 민원 → 달력</b> 순서입니다. 오른쪽 위 검은 표시는 <b>오늘 당직자</b>입니다.</p>
-<p>달력의 <b>날짜를 누르면</b> 바로 아래에서 그날 민원과 작업 메모를 보고 <b>메모를 적을 수</b> 있습니다. 그 밑에서 <b>당직자 변경</b>도 할 수 있어요.</p>
-<p>달력 표시: <b style="color:var(--red)">빨간 날짜</b> 공휴일·일요일 / <b style="color:var(--warn)">민원 n</b> 해결 전 / <b style="color:var(--ok)">민원 n</b> 모두 해결 / <b style="color:#8a4b00">노란 글씨</b> 그날 작업 메모</p></div>
+<p>달력의 <b>날짜를 누르면</b> 아래에 칸이 순서대로 열립니다: <b>일정</b>(적을 수 있음) → <b>접수된 민원</b> → <b>휴가</b> → <b>당직자 변경</b>.</p>
+<p><b>휴가</b>: 사람과 종류(연가, 반차 오전·오후, 공가, 대휴)를 고르고 <b>휴가 등록</b>을 누르면 달력에 파란 글씨로 표시됩니다.</p>
+<p>달력 표시: <b style="color:var(--red)">빨간 날짜</b> 공휴일·일요일 / <b style="color:var(--warn)">민원 n</b> 해결 전 / <b style="color:var(--ok)">민원 n</b> 모두 해결 / <b style="color:#8a4b00">노란 글씨</b> 그날 일정 / <b style="color:#0b4a8f">파란 글씨</b> 휴가</p></div>
 <div class="card"><h3>민원 (전화를 받았을 때)</h3>
 <p>1. 아래 <b>민원</b>을 누릅니다.</p>
 <p>2. 장소와 내용을 적고 <b>접수하기</b>를 누릅니다.</p>
@@ -135,10 +153,10 @@ nav button.on{color:var(--ink);font-weight:700}
 <div class="card"><h3>공지</h3>
 <p><b>공지</b>를 누르고 내용을 적어 <b>등록하기</b>를 누르면 현황 맨 위에 나옵니다.</p></div>
 <div class="card"><h3>알아 두세요</h3>
-<p>• 처음 한 번 <b>이름</b>을 물어봅니다. 접수·완료한 사람으로 기록됩니다.</p>
+<p>• 처음 열면 <b>이름을 고르는 칸</b>이 나옵니다. 고르면 맨 위에 <b>접속한 이름</b>이 표시되고, 접수·완료한 사람으로 기록됩니다.</p>
 <p>• <b>삭제</b>는 두 번 눌러야 지워집니다.</p>
 <p>• 글이 안 올라가면 인터넷 연결을 확인하고, 계속 안 되면 관리자에게 말씀하세요.</p>
-<button class="btn sec" id="rename">내 이름 바꾸기</button></div>
+<button class="btn sec" id="rename">이름 다시 고르기</button></div>
 </section>
 </div>
 
@@ -164,9 +182,18 @@ const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+p2
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const msg=m=>{$("msg").textContent=m||"";$("msg").hidden=!m};
 let selD=ymd(new Date());
-function who(){let n="";try{n=localStorage.getItem("me")||""}catch(e){}
-  if(!n){n=(prompt("이름을 입력해 주세요 (처음 한 번만 물어봅니다)")||"").trim();if(n)try{localStorage.setItem("me",n)}catch(e){}}
-  return n||"이름없음"}
+const LT={"연가":"연가","반차(오전)":"오전","반차(오후)":"오후","공가":"공가","대휴":"대휴"};
+function saved(){try{return localStorage.getItem("me")||""}catch(e){return ""}}
+function setMe(n){n=(n||"").trim();if(!n)return;try{localStorage.setItem("me",n)}catch(e){}renderMe()}
+function renderMe(){const b=$("me");b.replaceChildren();const n=saved();
+  if(n){const c=el("button","x","이름 변경");c.onclick=()=>{try{localStorage.removeItem("me")}catch(e){}renderMe()};
+    b.append(el("span","mepill","👤 "+n+" 님 접속 중"),c);if(NAMES.includes(n))$("lp").value=n}
+  else{const c=el("div","card"),g=el("div","names");
+    NAMES.forEach(x=>{const k=el("button","btn sec",x);k.onclick=()=>setMe(x);g.append(k)});
+    const i=el("input");i.placeholder="목록에 없으면 직접 입력";i.maxLength=20;
+    const ok=el("button","btn","확인");ok.onclick=()=>setMe(i.value);
+    c.append(el("b",null,"누구세요? 이름을 눌러 주세요"),g,i,ok);b.append(c)}}
+function who(){const n=saved();if(n)return n;const p=(prompt("이름을 입력해 주세요")||"").trim();if(p)setMe(p);return p||"이름없음"}
 const FAIL="저장하지 못했어요. 인터넷 연결을 확인해 주세요.";
 const upd=(c,id,o)=>db.collection(c).doc(id).update(o).catch(()=>msg(FAIL));
 function add(c,o,b){b.disabled=true;db.collection(c).add(Object.assign({ts:Date.now(),name:who()},o)).catch(()=>msg(FAIL)).finally(()=>b.disabled=false)}
@@ -226,7 +253,8 @@ function render(){
 
   const y=cur.getFullYear(),m=cur.getMonth(),cp={},mm={};
   D.complaint.forEach(x=>{const k=ymd(new Date(x.ts));(cp[k]=cp[k]||{o:0,n:0});cp[k].n++;if(!x.resolved)cp[k].o++});
-  D.memo.forEach(x=>{(mm[x.date]=mm[x.date]||[]).push(x)});
+  const lv={};
+  D.memo.forEach(x=>{if(x.kind==="leave")(lv[x.date]=lv[x.date]||[]).push(x);else(mm[x.date]=mm[x.date]||[]).push(x)});
   $("mt").textContent=y+"년 "+(m+1)+"월";
   const g=$("grid");g.replaceChildren();
   WD.split("").forEach(h=>g.append(el("div","h",h)));
@@ -237,14 +265,15 @@ function render(){
     b.append(el("span","n",d),el("span","w",nm+(sw[k]?"*":"")));
     if(cp[k])b.append(el("span","p "+(cp[k].o?"o":"g"),"민원 "+cp[k].n));
     if(mm[k])b.append(el("span","mo",mm[k].slice().sort((a,c)=>a.ts-c.ts).map(z=>z.text).join(" / ")));
+    if(lv[k])b.append(el("span","lv",lv[k].slice().sort((a,c)=>a.ts-c.ts).map(z=>z.person+" "+(LT[z.ltype]||z.ltype)).join(" · ")));
     b.onclick=()=>{selD=k;render()};g.append(b)}
-  if(selD){const [sy,sm,sd]=selD.split("-").map(Number),dw=new Date(sy,sm-1,sd).getDay();
-    $("det").hidden=false;$("det2").hidden=false;
-    $("dt").textContent=sm+"월 "+sd+"일 ("+WD[dw]+")"+(HOL[selD]?" · "+HOL[selD]:"");
-    $("dt2").textContent=sm+"월 "+sd+"일 당직자";
+  if(selD){const [sy,sm,sd]=selD.split("-").map(Number),dw=new Date(sy,sm-1,sd).getDay(),dl_=sm+"월 "+sd+"일 ("+WD[dw]+")"+(HOL[selD]?" · "+HOL[selD]:"");
+    ["pnl1","pnl2","pnl3","pnl4"].forEach(k=>$(k).hidden=false);
+    $("dt1").textContent=dl_+" 일정";$("dt2").textContent=dl_+" 접수된 민원";$("dt3").textContent=dl_+" 휴가";$("dt4").textContent=dl_+" 당직자 변경";
     $("ssel").value=sw[selD]||rot(sy,sm-1,sd);
-    fill($("dc"),D.complaint.filter(x=>ymd(new Date(x.ts))===selD).sort((a,b)=>a.ts-b.ts),x=>{const r=el("div","line");r.append(el("span",null,x.place+" · "+x.desc),el("span","tag "+(x.resolved?"ok":"warn"),x.resolved?"완료":"미해결"));return r},"없음");
-    fill($("ml"),(mm[selD]||[]).sort((a,b)=>a.ts-b.ts),x=>{const r=el("div","line");r.append(el("span","txt","• "+x.text),del("memo",x.id));return r},"메모 없음")}
+    fill($("ml"),(mm[selD]||[]).slice().sort((a,b)=>a.ts-b.ts),x=>{const r=el("div","line");r.append(el("span","txt","• "+x.text),del("memo",x.id));return r},"등록된 일정이 없습니다.");
+    fill($("dc"),D.complaint.filter(x=>ymd(new Date(x.ts))===selD).sort((a,b)=>a.ts-b.ts),x=>{const r=el("div","line");r.append(el("span",null,x.place+" · "+x.desc),el("span","tag "+(x.resolved?"ok":"warn"),x.resolved?"완료":"미해결"));return r},"이 날 접수된 민원이 없습니다.");
+    fill($("lvl"),(lv[selD]||[]).slice().sort((a,b)=>a.ts-b.ts),x=>{const r=el("div","line");r.append(el("span",null,"• "+x.person+" · "+x.ltype),del("memo",x.id));return r},"등록된 휴가가 없습니다.")}
 }
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
@@ -258,8 +287,9 @@ $("cadd").onclick=()=>{const p=$("cl").value.trim(),d=$("cd").value.trim();if(!p
 $("nadd").onclick=()=>{const t=$("nd").value.trim();if(!t||!db)return;add("notice",{type:"공지",text:t},$("nadd"));$("nd").value=""};
 $("lbc").onclick=()=>{$("lb").hidden=true;$("lbi").removeAttribute("src")};
 $("lb").onclick=e=>{if(e.target===$("lb"))$("lbc").onclick()};
-$("rename").onclick=()=>{try{localStorage.removeItem("me")}catch(e){}who()};
-render();
+$("rename").onclick=()=>{try{localStorage.removeItem("me")}catch(e){}renderMe()};
+$("ladd").onclick=()=>{if(!db||!selD)return;const p=$("lp").value,t=$("lt").value;add("memo",{date:selD,kind:"leave",person:p,ltype:t,text:p+" "+t},$("ladd"))};
+renderMe();render();
 (function(){
   const C=window.FIREBASE_CONFIG;
   if(!C||!C.apiKey||C.apiKey.indexOf("여기에")>=0){msg("설정이 안 되어 있어요. config.js 파일에 Firebase 값을 넣어야 저장·공유가 됩니다.");return}
