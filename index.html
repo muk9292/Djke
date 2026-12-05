@@ -157,7 +157,6 @@ nav button.on{color:var(--blue)}
 
 <section id="home">
 <h2>공지</h2><div id="nhome"></div>
-<h2>미해결 민원</h2><div id="ohome"></div>
 <h2>달력</h2>
 <div class="calcard">
 <div class="pad">
@@ -168,20 +167,24 @@ nav button.on{color:var(--blue)}
 </div>
 <div class="cal" id="grid"></div>
 <div class="legend" id="lg"></div>
-<div class="hint">날짜를 누르면 아래에서 일정·휴가를 보고 쓸 수 있어요</div>
+<div class="hint">날짜를 누르면 아래에서 보고 쓸 수 있어요</div>
 </div>
 
 <div class="dh" id="dh"></div>
+<div id="pwork" hidden>
+<h2>미해결 민원</h2><div id="ohome"></div>
 <div class="card">
 <div class="ctitle">일정</div>
 <div id="ml"></div>
 <input id="mi" placeholder="예) 물탱크 청소, 정화조 청소, 냉방 전환" maxlength="100">
 <button class="btn" id="madd">일정 추가</button>
 </div>
-<div class="card">
+<div class="card" id="dccard">
 <div class="ctitle">접수된 민원</div>
 <div id="dc"></div>
 </div>
+</div>
+<div id="pduty">
 <div class="card">
 <div class="ctitle">휴가</div>
 <div id="lvl"></div>
@@ -193,6 +196,7 @@ nav button.on{color:var(--blue)}
 <div class="ctitle">당직자 변경</div>
 <select id="ssel"><option>이대천</option><option>정지용</option><option>김지성</option><option>이종묵</option><option>유상우</option></select>
 <div class="two"><button class="btn" id="ssave">변경 저장</button><button class="btn sec" id="sreset">원래대로</button></div>
+</div>
 </div>
 </section>
 
@@ -370,6 +374,7 @@ function render(){
   fill($("nhome"),ns.slice(0,3),nc,"등록된 공지가 없습니다.");
   if(ns.length>3)$("nhome").append(el("div","empty","나머지 "+(ns.length-3)+"건은 '공지' 탭에서 볼 수 있어요."));
   fill($("ohome"),open,cc,"미해결 민원이 없습니다 👍");
+  $("pduty").hidden=view!=="duty";$("pwork").hidden=view!=="work";
   let cl=D.complaint.slice();
   if(flt==="open")cl=cl.filter(x=>!x.resolved);else if(flt==="done")cl=cl.filter(x=>x.resolved);
   cl.sort((a,b)=>(a.resolved?1:0)-(b.resolved?1:0)||b.ts-a.ts);
@@ -407,7 +412,7 @@ function render(){
   $("dh").textContent=sp[1]+"월 "+sp[2]+"일 "+WD[sdw]+"요일"+(HOL[selD]?" · "+HOL[selD]:"");
   if(lastSel!==selD){$("ssel").value=sw[selD]||rotOf(selD);lastSel=selD}
   fill($("ml"),(sc[selD]||[]).slice().sort(byTs),x=>{const r=el("div","line");r.append(el("span","txt",x.text),del("memo",x.id));return r},"등록된 일정이 없습니다.");
-  fill($("dc"),(cp[selD]||[]).slice().sort(byTs),x=>{const r=el("div","line");r.append(el("span",null,x.place+" · "+x.desc),el("span","tag "+(x.resolved?"ok":"warn"),x.resolved?"완료":"미해결"));return r},"이 날 접수된 민원이 없습니다.");
+  fill($("dc"),(cp[selD]||[]).slice().sort(byTs),x=>{const r=el("div","line");r.append(el("span",null,x.place+" · "+x.desc),el("span","tag "+(x.resolved?"ok":"warn"),x.resolved?"완료":"미해결"));return r},"");$("dccard").hidden=!(cp[selD]||[]).length;
   fill($("lvl"),(lv[selD]||[]).slice().sort(byTs),x=>{const r=el("div","line");r.append(el("span",null,x.person+" · "+x.ltype),del("memo",x.id));return r},"등록된 휴가가 없습니다.");
 }
 
