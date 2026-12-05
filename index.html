@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f3f1ea">
 <title>한국예술종합학교 별관 기계</title>
 <style>
-:root{--bg:#f3f1ea;--card:#fff;--ink:#1c1c1e;--sub:#7c7c82;--line:rgba(60,60,67,.14);--fill:rgba(118,118,128,.12);--blue:#007aff;--red:#e5342a;--green:#248a3d;--wbg:rgba(255,149,0,.17);--wtxt:#a65600;--gbg:rgba(52,199,89,.17);--gtxt:#1d7a37;color-scheme:light}
+:root{--bg:#f3f1ea;--card:#fff;--ink:#1c1c1e;--sub:#7c7c82;--line:rgba(60,60,67,.14);--fill:rgba(118,118,128,.12);--blue:#007aff;--sat:#007aff;--red:#e5342a;--green:#248a3d;--wbg:rgba(255,149,0,.17);--wtxt:#a65600;--gbg:rgba(52,199,89,.17);--gtxt:#1d7a37;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
@@ -15,11 +15,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 header{padding:calc(20px + env(safe-area-inset-top)) 0 4px}
 h1{font-size:26px;line-height:1.25;font-weight:800;letter-spacing:-.8px;margin:0 0 12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(20,20,40,.04),0 6px 18px rgba(20,20,40,.05)}
 .chip b{font-weight:800}
 .chip.dark{background:#1c1c1e;color:#fff}
 .lnk{border:0;background:rgba(0,122,255,.12);color:var(--blue);font-size:13px;font-weight:600;padding:6px 13px;border-radius:99px}
-.board{margin-top:12px;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.board{margin-top:12px;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(20,20,40,.04),0 6px 18px rgba(20,20,40,.05)}
 .bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.bh b{font-size:14px}.bh span{font-size:12px;color:var(--sub)}
 .brow{display:flex;gap:10px;padding:8px 0;border-top:.5px solid rgba(60,60,67,.18)}
 .bl{flex:0 0 86px;white-space:nowrap;font-size:12px;font-weight:700;color:var(--sub);padding-top:4px}
@@ -32,7 +32,7 @@ h1{font-size:26px;line-height:1.25;font-weight:800;letter-spacing:-.8px;margin:0
 .np.off small,.np small.rd{color:#d62b20;opacity:1;font-weight:700}
 .np.none{background:none;color:var(--sub);font-weight:400;padding-left:0}
 h2{font-size:13px;font-weight:600;color:var(--sub);margin:26px 4px 8px}
-.card{background:var(--card);border-radius:16px;padding:16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(20,20,40,.04),0 6px 18px rgba(20,20,40,.05)}
 .card>*+*{margin-top:12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .txt{white-space:pre-wrap;line-height:1.7}
@@ -99,11 +99,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--blue);outline-of
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:10px}
 .cal .h{text-align:left;font-size:12px;font-weight:600;color:var(--sub);padding:4px 0 4px 8px}
 .cal .e{border-top:1px solid var(--line)}
-.cal .h:first-child{color:var(--red)}.cal .h:last-child{color:var(--blue)}
+.cal .h:first-child{color:var(--red)}.cal .h:last-child{color:var(--sat)}
 .day{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;border:0;border-top:1px solid var(--line);background:none;min-height:80px;padding:4px 2px 4px 3px;text-align:left;overflow:hidden;border-radius:0}
 .day.sel{background:rgba(0,122,255,.10)}
 .day .n{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 3px;border-radius:99px;font-size:17px;font-weight:700;line-height:1}
-.day.red .n{color:var(--red)}.day.sat .n{color:var(--blue)}
+.day.red .n{color:var(--red)}.day.sat .n{color:var(--sat)}
 .day.today .n{background:var(--blue);color:#fff}
 .day.sel:not(.today) .n{box-shadow:inset 0 0 0 2px var(--blue)}
 .day .hn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:9px;line-height:1.2;font-weight:600;color:var(--red);margin-top:1px}
@@ -273,7 +273,7 @@ function renderMe(){
     PEOPLE.forEach(x=>{const k=el("button","btn sec",x);k.onclick=()=>setMe(x);g.append(k)});
     const i=el("input");i.placeholder="목록에 없으면 직접 입력";i.maxLength=20;
     const ok=el("button","btn","확인");ok.onclick=()=>setMe(i.value);
-    c.append(el("div","ctitle","누구세요? 이름을 눌러 주세요"),g,i,ok);b.append(c)}}
+    c.append(el("div","ctitle","안녕하세요 👋 어느 분이신가요?"),el("p","meta","이름을 한 번만 골라 두시면 다음부터는 자동으로 기억해요."),g,i,ok);b.append(c)}}
 function who(){const n=saved();if(n)return n;const p=(prompt("이름을 입력해 주세요")||"").trim();if(p)setMe(p);return p||"이름없음"}
 
 const FAIL="저장하지 못했어요. 인터넷 연결을 확인해 주세요.";
