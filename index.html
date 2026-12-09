@@ -61,6 +61,12 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--blue);outline-of
 .cc>.meta{margin-top:4px}
 .place{font-size:17px;font-weight:700;line-height:1.35}
 .note{border-left:4px solid #ff9500}
+.nph{display:grid;gap:6px;margin:10px 0 2px}.nph.n1{grid-template-columns:minmax(0,1fr)}.nph.n2{grid-template-columns:1fr 1fr}.nph.n3{grid-template-columns:1fr 1fr 1fr}
+.nth{padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--fill);aspect-ratio:1/1;cursor:pointer;display:block}
+.nph.n1 .nth{aspect-ratio:16/10}.nth img{width:100%;height:100%;object-fit:cover;display:block}
+.npv{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.npv:empty{display:none}
+.pv{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;background:var(--fill)}.pv img{width:100%;height:100%;object-fit:cover}
+.pv button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:99px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:13px;line-height:22px;padding:0}
 .chk{background:var(--fill);color:var(--blue)}
 .chk.on{background:var(--green);color:#fff}
 .ph{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -215,7 +221,9 @@ nav button.on{color:var(--blue)}
 <section id="nt" hidden>
 <h2>공지 쓰기</h2>
 <div class="card">
-<textarea id="nd" rows="4" placeholder="공지사항을 적어주세요" maxlength="500"></textarea>
+<textarea id="nd" rows="4" placeholder="공지사항을 적어주세요 (사진만 올려도 돼요)" maxlength="500"></textarea>
+<div class="npv" id="npv"></div>
+<button class="btn sec" id="npick" style="margin-top:10px">📷 사진 첨부 (여러 장 가능)</button>
 <button class="btn" id="nadd">등록하기</button>
 </div>
 <h2>전체 공지</h2><div id="nlist"></div>
@@ -283,9 +291,9 @@ function who(){const n=saved();if(n)return n;const p=(prompt("이름을 입력�
 const FAIL="저장하지 못했어요. 인터넷 연결을 확인해 주세요.";
 const upd=(c,id,o)=>db.collection(c).doc(id).update(o).catch(()=>msg(FAIL));
 function add(c,o,b){b.disabled=true;db.collection(c).add(Object.assign({ts:Date.now(),name:who()},o)).catch(()=>msg(FAIL)).finally(()=>b.disabled=false)}
-function del(c,id){const b=el("button","x del","삭제");let a=false;
+function del(c,id,pics){const b=el("button","x del","삭제");let a=false;
   b.onclick=()=>{if(!a){a=true;b.textContent="정말 삭제하시겠습니까?";b.classList.add("conf");setTimeout(()=>{a=false;b.textContent="삭제";b.classList.remove("conf")},3000);return}
-    db.collection(c).doc(id).delete().catch(()=>msg(FAIL))};return b}
+    db.collection(c).doc(id).delete().then(()=>(pics||[]).forEach(p=>{db.collection("photos").doc(p).delete().catch(()=>{});delete PC[p]})).catch(()=>msg(FAIL))};return b}
 
 function getp(id){if(PC[id])return Promise.resolve(PC[id]);
   return db.collection("photos").doc(id).get().then(d=>{if(!d.exists)throw 0;PC[id]=d.data().data;return PC[id]})}
@@ -295,6 +303,9 @@ function dl(id,t){getp(id).then(u=>{const a=document.createElement("a");a.href=u
 function openLb(id,t){getp(id).then(u=>{$("lbi").src=u;$("lbd").href=u;$("lbd").download=fname(t);$("lbt").textContent=t;$("lb").hidden=false}).catch(()=>msg("사진을 불러오지 못했어요."))}
 function delp(id,field,old){db.collection("complaint").doc(id).update({[field]:firebase.firestore.FieldValue.delete()})
   .then(()=>{db.collection("photos").doc(old).delete().catch(()=>{});delete PC[old]}).catch(()=>msg(FAIL))}
+async function shrink(f){const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height));
+  const cv=document.createElement("canvas");cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);
+  cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);return cv.toDataURL("image/jpeg",0.7)}
 function up(id,field,old){const i=document.createElement("input");i.type="file";i.accept="image/*";
   i.onchange=async()=>{const f=i.files[0];if(!f)return;msg("사진 올리는 중…");
     try{const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height));
@@ -325,8 +336,11 @@ function cc(x){
   const k=el("button","btn chk"+(x.resolved?" on":""),x.resolved?"✓ 완료됨 (누르면 취소)":"완료 체크");
   k.onclick=()=>upd("complaint",x.id,x.resolved?{resolved:false}:{resolved:true,resolvedAt:Date.now(),by:who()});
   c.append(ph,k,del("complaint",x.id));return c}
-function nc(x){const c=el("div","card note");
-  c.append(el("div","txt",x.text),el("div","meta",x.name+" · "+fmt(x.ts)),del("notice",x.id));return c}
+function nc(x){const c=el("div","card note"),ps=x.pics||[];
+  if(x.text)c.append(el("div","txt",x.text));
+  if(ps.length){const g=el("div","nph n"+Math.min(ps.length,3));
+    ps.forEach((id,i)=>{const b=el("button","nth"),im=el("img");im.alt="공지 사진 "+(i+1);ldp(id,im);b.append(im);b.onclick=()=>openLb(id,"공지_"+(i+1));g.append(b)});c.append(g)}
+  c.append(el("div","meta",x.name+" · "+fmt(x.ts)),del("notice",x.id,ps));return c}
 function fill(box,list,fn,none){box.replaceChildren();list.forEach(x=>box.append(fn(x)));if(!list.length)box.append(el("div","empty",none))}
 const byTs=(a,b)=>a.ts-b.ts;
 
@@ -438,7 +452,15 @@ $("sreset").onclick=()=>{if(!db)return;db.collection("swap").doc(selD).delete().
 $("madd").onclick=()=>{const t=$("mi").value.trim();if(!t||!db)return;add("memo",{date:selD,text:t},$("madd"));$("mi").value=""};
 $("ladd").onclick=()=>{if(!db)return;const p=$("lp").value,t=$("lt").value;add("memo",{date:selD,kind:"leave",person:p,ltype:t,text:p+" "+t},$("ladd"))};
 $("cadd").onclick=()=>{const p=$("cl").value.trim(),d=$("cd").value.trim();if(!p||!d||!db)return;add("complaint",{place:p,desc:d,resolved:false},$("cadd"));$("cl").value=$("cd").value=""};
-$("nadd").onclick=()=>{const t=$("nd").value.trim();if(!t||!db)return;add("notice",{type:"공지",text:t},$("nadd"));$("nd").value=""};
+let npend=[];
+function npRender(){$("npv").replaceChildren();npend.forEach((u,i)=>{const w=el("div","pv"),im=el("img"),x=el("button",null,"×");im.src=u;x.setAttribute("aria-label","사진 빼기");x.onclick=()=>{npend.splice(i,1);npRender()};w.append(im,x);$("npv").append(w)});$("npick").hidden=npend.length>=6}
+$("npick").onclick=()=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;
+  i.onchange=async()=>{msg("사진 준비 중…");try{for(const f of Array.from(i.files).slice(0,6-npend.length))npend.push(await shrink(f));npRender();msg("")}catch(e){msg("사진을 불러오지 못했어요.")}};i.click()};
+$("nadd").onclick=async()=>{const t=$("nd").value.trim();if((!t&&!npend.length)||!db)return;const b=$("nadd");b.disabled=true;
+  try{const ids=[];for(const u of npend){const r=await db.collection("photos").add({data:u,ts:Date.now()});ids.push(r.id)}
+    const o={type:"공지",text:t};if(ids.length)o.pics=ids;
+    await db.collection("notice").add(Object.assign({ts:Date.now(),name:who()},o));$("nd").value="";npend=[];npRender()}
+  catch(e){msg(FAIL)}b.disabled=false};
 $("lbc").onclick=()=>{$("lb").hidden=true;$("lbi").removeAttribute("src")};
 $("lb").onclick=e=>{if(e.target===$("lb"))$("lbc").onclick()};
 $("rename").onclick=()=>{lsSet("me","");renderMe();scrollTo(0,0)};
